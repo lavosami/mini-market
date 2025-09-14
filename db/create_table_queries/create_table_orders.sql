@@ -1,5 +1,5 @@
 -- Создание таблицы Заказы покупателей
-CREATE TABLE orders (
+CREATE TABLE IF NOT EXISTS orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   client_id UUID,
   order_date TIMESTAMP NOT NULL,

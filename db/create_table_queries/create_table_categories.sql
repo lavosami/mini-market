@@ -1,5 +1,5 @@
 -- создание таблицы Каталог номенклатуры/Дерево категорий
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(255) NOT NULL,
   parent_id UUID,

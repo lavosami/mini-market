@@ -1,5 +1,5 @@
 -- создание таблицы Номенклатура
-CREATE TABLE items (
+CREATE TABLE IF NOT EXISTS items (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(255) NOT NULL,
   quantity INT NOT NULL,

@@ -1,5 +1,5 @@
 -- создание таблицы 'order_items' для хранения деталей заказа (возможность делать заказ из разного набора товаров)
-CREATE TABLE order_items (
+CREATE TABLE IF NOT EXISTS order_items (
   order_id UUID,
   item_id UUID,
   quantity INT NOT NULL,

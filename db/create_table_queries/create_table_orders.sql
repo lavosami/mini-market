@@ -1,7 +1,7 @@
 -- Создание таблицы Заказы покупателей
 CREATE TABLE orders (
-  id INT PRIMARY KEY,
-  client_id INT,
-  order_date DATETIME NOT NULL,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  client_id UUID,
+  order_date TIMESTAMP NOT NULL,
   FOREIGN KEY (client_id) REFERENCES clients(id)
 );

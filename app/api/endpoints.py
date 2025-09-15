@@ -9,23 +9,24 @@ from app.core.database import get_db_session
 router = APIRouter()
 
 
-@router.post("/add_item_to_order")
+@router.post("/add-item-to-order")
 async def add_item_to_order(
     request_data: AddItemToOrderRequest, session: AsyncSession = Depends(get_db_session)
 ):
     """
-    Adds a product to an order or updates its quantity if it already exists.
+    Добавляет товар в заказ или обновляет его количество, если он уже есть в заказе.
     """
     quantity_to_add = request_data.quantity
 
     if quantity_to_add <= 0:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Quantity must be positive."
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Количество должно быть положительным.",
         )
 
-    # Start a transaction
+    # Начать транзакцию
     async with session.begin():
-        # Get item and lock the row to prevent race conditions
+        # Получить товар и заблокировать строку для предотвращения гонок
         result = await session.execute(
             select(Item).where(Item.id == request_data.item_id).with_for_update()
         )
@@ -33,17 +34,17 @@ async def add_item_to_order(
 
         if not item:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND, detail="Item not found."
+                status_code=status.HTTP_404_NOT_FOUND, detail="Товар не найден."
             )
 
-        # Check stock
+        # Проверить остатки на складе
         if item.quantity < quantity_to_add:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Not enough items in stock.",
+                detail="Недостаточно товаров на складе.",
             )
 
-        # Check for existing order item
+        # Проверить наличие позиции товара в заказе
         order_item_query = select(OrderItem).where(
             and_(
                 OrderItem.order_id == request_data.order_id,
@@ -55,10 +56,10 @@ async def add_item_to_order(
         )
 
         if existing_order_item:
-            # Update quantity if the item already exists in the order
+            # Обновить количество, если товар уже есть в заказе
             existing_order_item.quantity += quantity_to_add
         else:
-            # Create a new order item entry
+            # Создать новую позицию товара в заказе
             new_order_item = OrderItem(
                 order_id=request_data.order_id,
                 item_id=request_data.item_id,
@@ -67,7 +68,7 @@ async def add_item_to_order(
             )
             session.add(new_order_item)
 
-        # Decrease inventory quantity
+        # Уменьшить остаток на складе
         item.quantity -= quantity_to_add
 
-    return {"message": "Product successfully added/updated in order."}
+    return {"message": "Товар успешно добавлен/обновлён в заказе."}
